@@ -135,6 +135,38 @@ table.perf th, table.perf td { border: 2px solid #5FAFB8; }
     .st-key-diabetes_form, .st-key-heart_form { padding: 14px; }
     table.perf th, table.perf td { padding: 8px; font-size: 13px; white-space: nowrap; }
 }
+/* Fix alert boxes (st.success, st.info, st.warning, st.error) on dark-mode phones */
+[data-testid="stAlert"] > div {
+    background-color: #EBF7F8 !important;
+    color: #14263F !important;
+    border-radius: 10px !important;
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {
+    color: #14263F !important;
+}
+
+/* Specific light colors for each alert type */
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]),
+[data-testid="stNotification"]:has([data-testid="stAlertContentSuccess"]) {
+    background-color: #E6F4EA !important;
+    border-left: 4px solid #1E8E3E !important;
+}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]),
+[data-testid="stNotification"]:has([data-testid="stAlertContentInfo"]) {
+    background-color: #E8F0FE !important;
+    border-left: 4px solid #1967D2 !important;
+}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]),
+[data-testid="stNotification"]:has([data-testid="stAlertContentWarning"]) {
+    background-color: #FEF7E0 !important;
+    border-left: 4px solid #F9AB00 !important;
+}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]),
+[data-testid="stNotification"]:has([data-testid="stAlertContentError"]) {
+    background-color: #FCE8E6 !important;
+    border-left: 4px solid #D93025 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
