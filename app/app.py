@@ -24,6 +24,7 @@ LOGO = "data:image/svg+xml;base64," + base64.b64encode(LOGO_SVG.encode()).decode
 
 st.markdown("""
 <style>
+<<<<<<< HEAD
 .stApp { background: #F4F7FB; color: #14263F; }
 [data-testid="stHeader"] { background: transparent; }
 .block-container { max-width: 1100px; }
@@ -57,6 +58,60 @@ st.markdown("""
 
 [data-testid="stNumberInputContainer"], div[data-baseweb="select"] > div {
     border: 1px solid #B8C7DA; border-radius: 10px;
+=======
+/* Hide only the System / Light / Dark theme switcher inside the 3-dots menu */
+[data-testid="stMainMenuPopover"] [data-testid="stThemeSwitcher"],
+[data-testid="stMainMenuPopover"] ul:first-of-type > li:first-child:has(button[aria-label*="Light"]),
+[data-testid="stMainMenuPopover"] div:has(> button[aria-label="System"]):has(> button[aria-label="Light"]) {
+    display: none !important;
+}
+
+/* Force light theme */
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background-color: #FFFFFF;
+    color: #14263F;
+}
+[data-testid="stMain"] :is(h1, h2, h3, h4, h5, h6, p, label, span, li) {
+    color: #14263F;
+}
+[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 1100px; }
+
+.ai-banner {
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    background: linear-gradient(120deg, #0B3B5C, #0E7C86);
+    padding: 32px; border-radius: 18px; margin-bottom: 20px;
+    box-shadow: 0 14px 30px rgba(11,59,92,.25);
+}
+.ai-banner img { width: 76px; border-radius: 18px; box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+[data-testid="stMain"] .ai-banner h1,
+[data-testid="stMain"] .ai-banner h1 span {
+    color: #FFFFFF !important;
+    font-size: clamp(26px, 4vw, 40px);
+    padding: 0;
+    margin: 0;
+}
+[data-testid="stMain"] .ai-banner p { color: #E0F4F4; margin: 8px 0 0; }
+
+[data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart,
+.st-key-diabetes_form, .st-key-heart_form {
+    border-radius: 16px; padding: 22px; box-shadow: 0 8px 22px rgba(20,38,63,.08);
+}
+[data-testid="stMetricValue"] { font-weight: 700; color: #0B3B5C; }
+[data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart { transition: transform .2s, box-shadow .2s; }
+[data-testid="stMetric"]:hover, .st-key-card_diabetes:hover, .st-key-card_heart:hover {
+    transform: translateY(-5px); box-shadow: 0 18px 34px rgba(20,38,63,.15);
+}
+
+[data-testid="stNumberInputContainer"], div[data-baseweb="select"] > div {
+    background-color: #FFFFFF;
+    color: #14263F;
+    border: 1px solid #5FAFB8; border-radius: 10px;
+}
+[data-testid="stNumberInputContainer"] input {
+    background-color: #FFFFFF;
+    color: #14263F;
+>>>>>>> df3b16b (Update theme switcher and banner heading color)
 }
 
 .stButton > button {
@@ -84,6 +139,7 @@ st.markdown("""
     background: #0E7C86; box-shadow: 0 4px 12px rgba(0,0,0,.3);
 }
 
+<<<<<<< HEAD
 table.perf { width: 100%; border-collapse: collapse; background: #FFFFFF; }
 table.perf th { background: #0B3B5C; color: #FFFFFF; }
 table.perf th, table.perf td { padding: 12px 16px; border: 1px solid #DCE5F0; text-align: left; }
@@ -104,6 +160,40 @@ table.perf th, table.perf td { border: 2px solid #5FAFB8; }
 .st-key-prediction_result {
     display: none;
 }
+=======
+.table-wrap { overflow-x: auto; }
+table.perf { width: 100%; border-collapse: collapse; }
+table.perf th { background: #0B3B5C; color: #FFFFFF; }
+table.perf th, table.perf td { padding: 12px 16px; text-align: left; }
+
+/* Light mode tint */
+[data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart,
+.st-key-diabetes_form, .st-key-heart_form, [data-testid="stExpander"] details {
+    background: #EBF7F8; border: 2px solid #5FAFB8;
+}
+[data-testid="stMetric"] { border-top: 5px solid #0E7C86; }
+table.perf tbody td { background: #EBF7F8; color: #14263F; }
+table.perf th, table.perf td { border: 2px solid #5FAFB8; }
+
+/* Only on mouse devices, so results never stay hidden on phones */
+@media (hover: hover) {
+    .stApp:has(:is(.st-key-diabetes_form, .st-key-heart_form) input:focus)
+    .st-key-prediction_result {
+        display: none;
+    }
+}
+
+/* Phone layout */
+@media (max-width: 640px) {
+    .block-container { padding: 3.5rem 1rem 2rem; }
+    .ai-banner { padding: 18px; gap: 14px; }
+    .ai-banner img { width: 52px; }
+    [data-testid="stMain"] .ai-banner p { font-size: 14px; }
+    [data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart,
+    .st-key-diabetes_form, .st-key-heart_form { padding: 14px; }
+    table.perf th, table.perf td { padding: 8px; font-size: 13px; white-space: nowrap; }
+}
+>>>>>>> df3b16b (Update theme switcher and banner heading color)
 </style>
 """, unsafe_allow_html=True)
 
@@ -598,11 +688,12 @@ elif page == "Model Performance":
 
     performance = results.set_index("Disease") * 100
 
+    table_html = performance.reset_index().to_html(
+        index=False,
+        float_format=lambda v: f"{v:.2f}%", classes="perf", border=0
+    )
     st.markdown(
-        performance.reset_index().to_html(
-            index=False,
-            float_format=lambda v: f"{v:.2f}%", classes="perf", border=0
-        ),
+        f'<div class="table-wrap">{table_html}</div>',
         unsafe_allow_html=True
     )
 
