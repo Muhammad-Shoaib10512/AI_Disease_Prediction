@@ -1,137 +1,129 @@
+import base64
+import altair as alt
 import streamlit as st
 import joblib
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Page Configuration
 st.set_page_config(
     page_title="AI Healthcare System",
-    page_icon="🩺",
+    page_icon=":material/cardiology:",
     layout="wide"
 )
+
+LOGO_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    '<rect width="64" height="64" rx="16" fill="#0E7C86"/>'
+    '<path d="M32 51C18 42 12 34 12 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 '
+    '6 0 11 5 11 12 0 8-6 16-20 25z" fill="#fff"/>'
+    '<path d="M11 32h13l4-9 7 17 5-8h13" fill="none" stroke="#0B3B5C" '
+    'stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+)
+LOGO = "data:image/svg+xml;base64," + base64.b64encode(LOGO_SVG.encode()).decode()
+
 st.markdown("""
 <style>
+.stApp { background: #F4F7FB; color: #14263F; }
+[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 1100px; }
 
-.stApp {
-    background-color: #0B1120;
-    color: #F1F5F9;
+[data-testid="stMain"] :is(h1, h2, h3, h4, p, li, label) { color: #14263F; }
+[data-testid="stMain"] [data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p { color: #52657F; }
+
+.ai-banner {
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    background: linear-gradient(120deg, #0B3B5C, #0E7C86);
+    padding: 32px; border-radius: 18px; margin-bottom: 20px;
+    box-shadow: 0 14px 30px rgba(11,59,92,.25);
+}
+.ai-banner img { width: 76px; border-radius: 18px; box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+[data-testid="stMain"] .ai-banner h1 { color: #FFFFFF; font-size: clamp(26px, 4vw, 40px); padding: 0; margin: 0; }
+[data-testid="stMain"] .ai-banner p { color: #E0F4F4; margin: 8px 0 0; }
+
+[data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart,
+.st-key-diabetes_form, .st-key-heart_form {
+    background: #FFFFFF; border: 1px solid #DCE5F0; border-radius: 16px;
+    padding: 22px; box-shadow: 0 8px 22px rgba(20,38,63,.08);
+}
+[data-testid="stMetric"] { border-top: 4px solid #0E7C86; }
+[data-testid="stMetricValue"] { color: #0B3B5C; font-weight: 700; }
+[data-testid="stMetricLabel"] p { color: #52657F !important; }
+[data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart { transition: transform .2s, box-shadow .2s; }
+[data-testid="stMetric"]:hover, .st-key-card_diabetes:hover, .st-key-card_heart:hover {
+    transform: translateY(-5px); box-shadow: 0 18px 34px rgba(20,38,63,.15);
 }
 
-[data-testid="stHeader"] {
-    background-color: #0B1120;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #111C30;
-    border-right: 1px solid #253552;
-}
-
-[data-testid="stMetric"] {
-    background: linear-gradient(
-        135deg, #16243D, #123B46
-    );
-    padding: 25px;
-    border-radius: 18px;
-    border: 1px solid #28566A;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-}
-
-[data-testid="stMetricValue"] {
-    color: #2DD4BF;
-    font-weight: bold;
-}
-
-[data-testid="stMetricLabel"] {
-    color: #CBD5E1;
+[data-testid="stNumberInputContainer"], div[data-baseweb="select"] > div {
+    border: 1px solid #B8C7DA; border-radius: 10px;
 }
 
 .stButton > button {
-    background: linear-gradient(
-        90deg, #047857, #0369A1
-    );
-    color: white;
-    border: none;
-    border-radius: 12px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: bold;
-    transition: all 0.3s ease;
+    background: #0E7C86; border: none; border-radius: 10px; padding: 12px 24px;
+    box-shadow: 0 5px 0 #0A5A62;
+}
+[data-testid="stMain"] .stButton > button p { color: #FFFFFF; font-weight: 700; }
+.stButton > button:hover { background: #0B6A73; }
+.stButton > button:active { transform: translateY(4px); box-shadow: 0 1px 0 #0A5A62; }
+
+[data-testid="stSidebar"] { background: #0B2A45; }
+[data-testid="stSidebar"] :is(h2, h3, p, label, span) { color: #FFFFFF; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.brand img { width: 46px; }
+[data-testid="stSidebar"] .brand p { margin: 0; line-height: 1.35; }
+[data-testid="stSidebar"] .brand small { color: #A9C3DA; }
+[data-testid="stSidebar"] [role="radiogroup"] { gap: 6px; width: 100%; }
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    width: 100%; margin: 0; padding: 11px 14px; border-radius: 10px; cursor: pointer;
+}
+[data-testid="stSidebar"] [role="radiogroup"] > div { width: 100%; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid="stMarkdownContainer"]) { display: none; }
+[data-testid="stSidebar"] [role="radiogroup"] label:hover { background: #174064; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background: #0E7C86; box-shadow: 0 4px 12px rgba(0,0,0,.3);
 }
 
-.stButton > button:hover {
-    background: #0F766E;
-    color: white;
-    transform: translateY(-2px);
-}
+table.perf { width: 100%; border-collapse: collapse; background: #FFFFFF; }
+table.perf th { background: #0B3B5C; color: #FFFFFF; }
+table.perf th, table.perf td { padding: 12px 16px; border: 1px solid #DCE5F0; text-align: left; }
+table.perf tbody th { background: #EAF4F5; color: #14263F; }
 
-.st-key-diabetes_form, .st-key-heart_form {
-    background-color: #111C30;
-    border-radius: 20px;
-    padding: 25px;
-    border: 1px solid #253552;
+[data-testid="stMetric"], .st-key-card_diabetes, .st-key-card_heart,
+.st-key-diabetes_form, .st-key-heart_form, [data-testid="stExpander"] details {
+    background: #E6F4F6; border: 2px solid #5FAFB8;
 }
+[data-testid="stMetric"] { border-top: 5px solid #0E7C86; }
+[data-testid="stNumberInputContainer"], [data-testid="stNumberInputContainer"] input,
+[data-testid="stNumberInputContainer"] button, div[data-baseweb="select"] > div,
+[data-testid="stSelectbox"] [role="group"] { background-color: #FFFFFF; }
+table.perf tbody td { background: #E6F4F6; }
+table.perf th, table.perf td { border: 2px solid #5FAFB8; }
 
-/* Hide the previous output while typing, even before Enter or blur. */
 .stApp:has(:is(.st-key-diabetes_form, .st-key-heart_form) input:focus)
 .st-key-prediction_result {
     display: none;
 }
-
-.ai-banner {
-    background: linear-gradient(
-        120deg, #12304B, #075E61
-    );
-    padding: 32px;
-    border-radius: 20px;
-    margin-bottom: 25px;
-    border: 1px solid #276777;
-}
-
-.ai-banner h1 {
-    color: white;
-    font-size: clamp(26px, 4vw, 42px);
-    margin: 0;
-}
-
-.ai-banner p {
-    color: #D1FAE5;
-    font-size: 17px;
-    margin-top: 10px;
-}
-
-h2, h3 {
-    color: #F1F5F9;
-}
-
 </style>
 """, unsafe_allow_html=True)
-# Website Title
-st.markdown("""
+
+st.markdown(f"""
 <div class="ai-banner">
-
-<h1>🩺 AI Healthcare System</h1>
-
-<p>
-AI-Based Early Diabetes & Heart Disease
-Risk Prediction System
-</p>
-
-<p>
-Machine Learning | Health Screening | Data Analytics
-</p>
-
+<img src="{LOGO}" alt="Health AI logo">
+<div>
+<h1>AI Healthcare System</h1>
+<p>AI-Based Early Diabetes & Heart Disease Risk Prediction System</p>
+<p>Machine Learning | Health Screening | Data Analytics</p>
+</div>
 </div>
 """, unsafe_allow_html=True)
 
-# Model Path
 model_path = (
     Path(__file__).resolve().parent.parent
     / "models"
     / "disease_model.joblib"
 )
 
-# Load Trained Model
 @st.cache_resource
 def load_model():
     return joblib.load(model_path)
@@ -148,15 +140,11 @@ else:
     st.error("Model file not found!")
     st.stop()
 
-# Sidebar
-st.sidebar.markdown("""
-<h2 style="color:#2DD4BF;">
-🩺 Health AI
-</h2>
-
-<p style="color:#94A3B8;">
-Intelligent Healthcare System
-</p>
+st.sidebar.markdown(f"""
+<div class="brand">
+<img src="{LOGO}" alt="">
+<p><b>Health AI</b><br><small>Intelligent Healthcare System</small></p>
+</div>
 """, unsafe_allow_html=True)
 
 st.sidebar.divider()
@@ -173,10 +161,7 @@ page = st.sidebar.radio(
     ]
 )
 
-# Live widgets rerun the page after an edit. Only a valid button click
-# renders a result, so there is no old prediction to restore from state.
 def measurement(label, minimum=None, *, step=None, fmt=None):
-    # Validate in Python so out-of-range edits reach the app as well.
     if step is None:
         step = 1 if isinstance(minimum, int) else 0.01
     value = st.number_input(
@@ -193,7 +178,7 @@ def measurement(label, minimum=None, *, step=None, fmt=None):
     return value
 
 
-def show_result(prediction, score):
+def show_result(prediction, score, disease, urgent_doctor=False):
     with st.container(key="prediction_result"):
         st.divider()
         st.subheader("Prediction Result")
@@ -210,6 +195,28 @@ def show_result(prediction, score):
 
         st.progress(float(score))
 
+        if urgent_doctor:
+            st.error(
+                "High-Risk Alert: Immediate medical evaluation is strongly recommended. "
+                "Please consult a qualified physician as soon as possible."
+            )
+        elif prediction == 1:
+            if disease == "diabetes":
+                st.markdown("**Clinical Recommendations (Diabetes):**")
+                st.write("- Reduce intake of refined sugars, simple carbohydrates, and sweetened beverages.")
+                st.write("- Engage in at least 30 minutes of moderate physical activity daily.")
+                st.write("- Schedule an HbA1c and fasting blood glucose test with a healthcare provider.")
+            else:
+                st.markdown("**Clinical Recommendations (Heart Disease):**")
+                st.write("- Limit dietary sodium, trans fats, and heavily fried or processed foods.")
+                st.write("- Consult a cardiologist for a comprehensive blood pressure, lipid panel, and ECG evaluation.")
+                st.write("- Avoid tobacco use and manage chronic stress effectively.")
+        else:
+            st.success(
+                "Assessment: The model indicates a low risk based on the provided parameters. "
+                "Maintain a balanced diet, regular exercise, and routine preventive checkups."
+            )
+
         st.caption(
             "Educational prediction only. "
             "This score is not a diagnosis or "
@@ -217,7 +224,6 @@ def show_result(prediction, score):
         )
 
 
-# Home Page
 if page == "Home":
 
     st.header("Welcome to Health AI")
@@ -227,7 +233,7 @@ if page == "Home":
         "diabetes and heart disease."
     )
 
-    st.subheader("📊 Model Overview")
+    st.subheader("Model Overview")
 
     col1, col2, col3 = st.columns(3)
 
@@ -257,9 +263,9 @@ if page == "Home":
 
     with col1:
 
-        with st.container(border=True):
+        with st.container(key="card_diabetes"):
 
-            st.subheader("🩸 Diabetes Prediction")
+            st.subheader("Diabetes Prediction")
 
             st.write(
                 "Analyze 8 medical parameters using "
@@ -272,9 +278,9 @@ if page == "Home":
 
     with col2:
 
-        with st.container(border=True):
+        with st.container(key="card_heart"):
 
-            st.subheader("❤️ Heart Disease Prediction")
+            st.subheader("Heart Disease Prediction")
 
             st.write(
                 "Analyze 13 medical parameters using "
@@ -309,7 +315,7 @@ if page == "Home":
 
 elif page == "Diabetes Prediction":
 
-    st.header("🩸 Diabetes Prediction")
+    st.header("Diabetes Prediction")
 
     st.write("Enter the medical parameters below.")
 
@@ -386,11 +392,12 @@ elif page == "Diabetes Prediction":
                 final_input
             )[0][1]
 
-            show_result(prediction, score)
+            urgent_doctor = (score >= 0.70) or (glucose >= 200) or (blood_pressure >= 120)
+            show_result(prediction, score, "diabetes", urgent_doctor=urgent_doctor)
 
 elif page == "Heart Disease Prediction":
 
-    st.header("❤️ Heart Disease Prediction")
+    st.header("Heart Disease Prediction")
 
     st.write("Enter the medical parameters below.")
 
@@ -543,11 +550,12 @@ elif page == "Heart Disease Prediction":
                 final_input
             )[0][1]
 
-            show_result(prediction, score)
+            urgent_doctor = (score >= 0.70) or (trestbps >= 180) or (oldpeak >= 2.0)
+            show_result(prediction, score, "heart", urgent_doctor=urgent_doctor)
 
 elif page == "Model Performance":
 
-    st.header("📊 Model Performance Dashboard")
+    st.header("Model Performance Dashboard")
 
     st.write(
         "Performance evaluation of the trained AI model "
@@ -568,7 +576,6 @@ elif page == "Model Performance":
 
     st.divider()
 
-    # Accuracy Cards
     st.subheader("Model Accuracy")
 
     col1, col2 = st.columns(2)
@@ -587,29 +594,54 @@ elif page == "Model Performance":
 
     st.divider()
 
-    # Performance Table
     st.subheader("Performance Comparison")
 
     performance = results.set_index("Disease") * 100
 
-    st.dataframe(
-        performance.style.format("{:.2f}%"),
+    st.markdown(
+        performance.reset_index().to_html(
+            index=False,
+            float_format=lambda v: f"{v:.2f}%", classes="perf", border=0
+        ),
+        unsafe_allow_html=True
+    )
+
+    st.divider()
+
+    st.subheader("Performance Comparison Chart")
+
+    chart_data = performance.reset_index().melt(
+        id_vars="Disease", var_name="Metric", value_name="Score"
+    )
+    base = alt.Chart(chart_data).encode(
+        x=alt.X("Metric:N", sort=None, title=None,
+                axis=alt.Axis(labelAngle=0)),
+        xOffset="Disease:N",
+        y=alt.Y("Score:Q", title="Score (%)",
+                scale=alt.Scale(domain=[0, 100])),
+        tooltip=["Disease", "Metric", alt.Tooltip("Score:Q", format=".2f")]
+    )
+    bars = base.mark_bar(cornerRadiusEnd=6).encode(
+        color=alt.Color("Disease:N", title=None,
+                        scale=alt.Scale(range=["#0B3B5C", "#14A3A8"]),
+                        legend=alt.Legend(orient="top"))
+    )
+    values = base.mark_text(dy=-8, color="#14263F").encode(
+        text=alt.Text("Score:Q", format=".1f")
+    )
+    st.altair_chart(
+        (bars + values)
+        .properties(height=380, background="#E6F4F6")
+        .configure_axis(labelColor="#14263F", titleColor="#14263F",
+                        gridColor="#E5ECF4", labelFontSize=13)
+        .configure_legend(labelColor="#14263F", labelFontSize=13)
+        .configure_view(stroke=None),
+        theme=None,
         use_container_width=True
     )
 
     st.divider()
 
-    # Comparison Graph
-    st.subheader("Performance Comparison Chart")
-
-    st.bar_chart(
-        performance.T,
-        stack=False
-    )
-
-    st.divider()
-
-    # Model Information
     st.subheader("AI Model Information")
 
     st.write("**Algorithm:** SGD Classifier")
@@ -628,7 +660,6 @@ elif page == "Model Performance":
 
     st.divider()
 
-    # Metrics Explanation
     st.subheader("Evaluation Metrics")
 
     with st.expander("Accuracy"):
